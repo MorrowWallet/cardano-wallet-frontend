@@ -17,29 +17,59 @@ declare var CONFIG: ConfigType;
 const network = networks.CardanoMainnet;
 
 test('Batched UTxO reads deduplicate outputs returned by overlapping address and stake chunks', async () => {
-  const output = {
-    utxo_id: 'aa00',
-    tx_hash: 'aa',
-    tx_index: 0,
-    receiver: 'address',
-    amount: '2000000',
-    assets: [],
-  };
+  const outputs = [
+    { utxo_id: 'aa00', tx_hash: 'aa', tx_index: 0, receiver: 'address', amount: '1', assets: [] },
+    { utxo_id: 'aa01', tx_hash: 'aa', tx_index: 1, receiver: 'address', amount: '2', assets: [] },
+    { utxo_id: 'bb00', tx_hash: 'bb', tx_index: 0, receiver: 'address', amount: '3', assets: [] },
+    { utxo_id: 'bb01', tx_hash: 'bb', tx_index: 1, receiver: 'address', amount: '4', assets: [] },
+  ];
   const calls = [];
   const fetcher = new BatchedFetcher(
     ({
       getUTXOsForAddresses: async body => {
         calls.push(body.addresses);
-        return [output];
+        return calls.length === 1 ? outputs.slice(0, 3) : outputs.slice(0, 2).concat(outputs[3]);
       },
     }: any)
   );
-  const addresses = [...Array(CONFIG.app.addressRequestSize).fill('addr_vkh1fixture'), 'stake1fixture'];
+  const paymentAddresses = Array.from(
+    { length: CONFIG.app.addressRequestSize + 1 },
+    (_, index) => `addr_test1payment${index}`
+  );
+  const credentials = Array(CONFIG.app.addressRequestSize).fill('addr_vkh1fixture');
+  const addresses = [...paymentAddresses, ...credentials, 'stake1fixture'];
 
-  await expect(fetcher.getUTXOsForAddresses({ network, addresses })).resolves.toEqual([output]);
+  await expect(fetcher.getUTXOsForAddresses({ network, addresses })).resolves.toEqual(outputs);
   expect(calls).toHaveLength(2);
   expect(calls[0]).toHaveLength(CONFIG.app.addressRequestSize);
-  expect(calls[1]).toEqual(['stake1fixture']);
+  expect(calls[1]).toEqual([paymentAddresses[CONFIG.app.addressRequestSize], 'stake1fixture']);
+  expect(calls.flat().some(address => address.startsWith('addr_vkh'))).toBe(false);
+});
+
+test('Batched history reads keep stake-account mode across all address chunks', async () => {
+  const calls = [];
+  const fetcher = new BatchedFetcher(
+    ({
+      getTransactionsHistoryForAddresses: async body => {
+        calls.push(body.addresses);
+        return [];
+      },
+    }: any)
+  );
+  const paymentAddresses = Array.from({ length: 120 }, (_, index) => `addr_test1payment${index}`);
+  const credentials = Array(120).fill('addr_vkh1fixture');
+
+  await expect(
+    fetcher.getTransactionsHistoryForAddresses({
+      network,
+      addresses: [...paymentAddresses, ...credentials, 'stake1fixture'],
+      untilBlock: '0',
+    })
+  ).resolves.toEqual([]);
+
+  expect(calls.length).toBeGreaterThan(1);
+  expect(calls.flat().some(address => address.startsWith('addr_vkh'))).toBe(false);
+  expect(calls.flat()).toContain('stake1fixture');
 });
 
 beforeAll(async () => {

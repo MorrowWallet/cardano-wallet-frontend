@@ -167,8 +167,9 @@ export class BatchedFetcher implements IFetcher {
 function batchUTXOsForAddresses(getUTXOsForAddresses: AddressUtxoFunc): AddressUtxoFunc {
   return async function (body: AddressUtxoRequest): Promise<AddressUtxoResponse> {
     try {
+      const addresses = addressesForBatchQuery(body.addresses);
       // split up all addresses into chunks of equal size
-      const groupsOfAddresses: Array<Array<string>> = chunk(body.addresses, CONFIG.app.addressRequestSize);
+      const groupsOfAddresses: Array<Array<string>> = chunk(addresses, CONFIG.app.addressRequestSize);
 
       // convert chunks into list of Promises that call the backend-service
       const promises = groupsOfAddresses.map(groupOfAddresses =>
@@ -178,9 +179,8 @@ function batchUTXOsForAddresses(getUTXOsForAddresses: AddressUtxoFunc): AddressU
         })
       );
 
-      // A wallet's stake-account query can overlap a credential-only query when the request
-      // chunks separate its stake address from its payment credentials. Merge by output reference
-      // so chunk boundaries never double-count the same UTxO.
+      // Address reads can overlap a stake-account query. Merge by output reference so chunk
+      // boundaries never double-count the same UTxO, while preserving distinct outputs from one tx.
       return Promise.all(promises).then(groupsOfUTXOs => {
         const unique = new Map();
         for (const utxo of groupsOfUTXOs.flat()) {
@@ -195,6 +195,16 @@ function batchUTXOsForAddresses(getUTXOsForAddresses: AddressUtxoFunc): AddressU
       throw new GetAllUTXOsForAddressesError();
     }
   };
+}
+
+/**
+ * A wallet with a stake address must use the stake-account read mode for every batch.
+ * Otherwise chunks without the stake address switch to payment-credential reads, which
+ * overlap the stake-account result and can double-count outputs.
+ */
+function addressesForBatchQuery(addresses: Array<string>): Array<string> {
+  const hasStakeAddress = addresses.some(address => address.startsWith('stake'));
+  return hasStakeAddress ? addresses.filter(address => !address.startsWith('addr_vkh')) : addresses;
 }
 
 export function batchGetRewardHistory(getRewardHistory: RewardHistoryFunc): RewardHistoryFunc {
@@ -222,7 +232,7 @@ export function batchGetTransactionsHistoryForAddresses(getTransactionsHistoryFo
     try {
       // we need two levels of batching: addresses and then transactions
       const transactions = await _batchHistoryByAddresses(
-        body.addresses,
+        addressesForBatchQuery(body.addresses),
         async addresses =>
           await _batchHistoryByTransaction(
             [],
