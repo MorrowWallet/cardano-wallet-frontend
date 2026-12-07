@@ -32,10 +32,7 @@ test('Batched UTxO reads deduplicate outputs returned by overlapping address and
       },
     }: any)
   );
-  const paymentAddresses = Array.from(
-    { length: CONFIG.app.addressRequestSize + 1 },
-    (_, index) => `addr_test1payment${index}`
-  );
+  const paymentAddresses = Array.from({ length: CONFIG.app.addressRequestSize + 1 }, (_, index) => `addr_test1payment${index}`);
   const credentials = Array(CONFIG.app.addressRequestSize).fill('addr_vkh1fixture');
   const addresses = [...paymentAddresses, ...credentials, 'stake1fixture'];
 
