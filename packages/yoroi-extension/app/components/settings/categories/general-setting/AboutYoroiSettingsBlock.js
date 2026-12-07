@@ -37,7 +37,7 @@ const messages = defineMessages({
   },
   aboutYoroiGithub: {
     id: 'settings.general.aboutYoroi.github',
-    defaultMessage: '!!!Yoroi GitHub',
+    defaultMessage: '!!!Morrow Wallet GitHub',
   },
   versionLabel: {
     id: 'settings.general.aboutYoroi.versionLabel',

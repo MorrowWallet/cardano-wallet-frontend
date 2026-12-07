@@ -567,7 +567,7 @@
   "settings.externalStorage.title": "连接一个账户",
   "settings.general.aboutYoroi.commitLabel": "Commit:",
   "settings.general.aboutYoroi.git.branch": "Branch:",
-  "settings.general.aboutYoroi.github": "Yoroi GitHub",
+  "settings.general.aboutYoroi.github": "Morrow Wallet GitHub 页面",
   "settings.general.aboutYoroi.label": "关于Yoroi",
   "settings.general.aboutYoroi.network.mainnet": "主网",
   "settings.general.aboutYoroi.network.preprod": "生产环境",
