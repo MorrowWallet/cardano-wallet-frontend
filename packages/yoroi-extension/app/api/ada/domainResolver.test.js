@@ -56,11 +56,7 @@ test('resolves a CNS domain from its NFT address response', async () => {
 
   expect(results.find(result => result.nameServer === Resolver.NameServer.Cns)?.address).toBe('addr_cns');
   expect(request).toHaveBeenCalledWith({ url: expect.stringContaining('/api/asset/accounts?policy=') }, undefined);
-  expect(getMetadatas).toHaveBeenCalledWith(
-    'https://api.morrowwallet.com',
-    expect.any(Array),
-    undefined
-  );
+  expect(getMetadatas).toHaveBeenCalledWith('https://api.morrowwallet.com/api', expect.any(Array), undefined);
 });
 
 test('resolves CNS virtual subdomains from Plutus address credentials using CML', async () => {
