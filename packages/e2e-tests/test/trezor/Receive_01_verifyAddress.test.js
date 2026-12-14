@@ -127,24 +127,29 @@ for (const model in TrezorModels) {
       } catch (error) {
         verificationFlowError = error;
       } finally {
-        verificationError = await webdriver.executeAsyncScript(
-          startIndex => done => {
-            chrome.storage.local.get('yoroi-logs-main', result => {
-              const logs = result['yoroi-logs-main'] || [];
-              const entry = logs
-                .slice(startIndex)
-                .reverse()
-                .find(
-                  log =>
-                    typeof log.message === 'string' && log.message.includes('HWVerifyAddressStore::trezorVerifyAddress::error:')
-                );
-              done(entry?.message ?? null);
-            });
-          },
-          logStartIndex
-        );
-        if (verificationError) {
-          logger.error(`Trezor address verification diagnostic: ${verificationError}`);
+        try {
+          await windowManager.switchTo(extensionTabName);
+          verificationError = await webdriver.executeAsyncScript(
+            startIndex => done => {
+              chrome.storage.local.get('yoroi-logs-main', result => {
+                const logs = result['yoroi-logs-main'] || [];
+                const entry = logs
+                  .slice(startIndex)
+                  .reverse()
+                  .find(
+                    log =>
+                      typeof log.message === 'string' && log.message.includes('HWVerifyAddressStore::trezorVerifyAddress::error:')
+                  );
+                done(entry?.message ?? null);
+              });
+            },
+            logStartIndex
+          );
+          if (verificationError) {
+            logger.error(`Trezor address verification diagnostic: ${verificationError}`);
+          }
+        } catch (diagnosticError) {
+          logger.warn(`Unable to collect Trezor address verification diagnostic: ${diagnosticError}`);
         }
       }
       if (verificationFlowError) throw verificationFlowError;
