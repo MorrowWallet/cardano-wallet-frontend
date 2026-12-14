@@ -101,10 +101,7 @@ describe('handleTrezorConnectMessage', () => {
       { type: TREZOR_CONNECT_REQUEST_TYPE, method: 'cardanoGetAddress', params: {} },
       sender
     );
-    const second = handleTrezorConnectMessage(
-      { type: TREZOR_CONNECT_REQUEST_TYPE, method: 'getFeatures', params: {} },
-      sender
-    );
+    const second = handleTrezorConnectMessage({ type: TREZOR_CONNECT_REQUEST_TYPE, method: 'getFeatures', params: {} }, sender);
 
     await Promise.resolve();
     await Promise.resolve();

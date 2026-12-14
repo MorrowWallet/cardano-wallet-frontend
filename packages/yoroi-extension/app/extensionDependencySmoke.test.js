@@ -1406,7 +1406,7 @@ describe('extension dependency smoke', () => {
 
   test('runs hardware E2E against a pinned cardano-wallet-backend checkout', () => {
     const workflow = fs.readFileSync(path.join(WORKSPACE_ROOT, '.github/workflows/e2e-tests.yml'), 'utf8');
-    expect(workflow.match(/repository: yoroi-classic\/cardano-wallet-backend/g)).toHaveLength(2);
+    expect(workflow.match(/repository: MorrowWallet\/cardano-wallet-backend/g)).toHaveLength(2);
     expect(workflow.match(/ref: a1724a9ed3de2099bc3f03be104f20df462d4644/g)).toHaveLength(2);
     expect(workflow.match(/name: builtWalletBackend/g)).toHaveLength(4);
     expect(workflow.match(/walletBackendPreflight\.mjs http:\/\/127\.0\.0\.1:21000 mainnet/g)).toHaveLength(2);
