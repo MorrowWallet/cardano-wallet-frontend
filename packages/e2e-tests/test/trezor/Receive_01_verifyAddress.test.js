@@ -105,16 +105,11 @@ for (const model in TrezorModels) {
       const verifyModalInfo = await verifyAddressModal.getVerifyAddressInfo();
       // call verification on HW
       await verifyAddressModal.clickVerifyOnHWW();
-      await windowManager.findNewWindowAndSwitchTo(trezorConnectTabName);
-      const addressVerificationStarted = await trezorPage.allowAddressExport();
-      const trezorScreensContent = await trezorController.fullConfirmAndGetContent();
-      if (addressVerificationStarted) {
-        // Trezor Connect v10 leaves the completed account-export popup open.
-        await windowManager.switchTo(extensionTabName);
-      } else {
-        await windowManager.waitForClosingAndSwitchTo(trezorConnectTabName, extensionTabName);
-      }
 
+      // Capture the app-side response before reading or confirming emulator
+      // screens. The user-env WebSocket controller shares the emulator bridge
+      // transport, so polling it can interfere with an in-flight Connect call.
+      await webdriver.sleep(4000);
       const verificationError = await webdriver.executeAsyncScript(done => {
         chrome.storage.local.get('yoroi-logs-main', result => {
           const logs = result['yoroi-logs-main'] || [];
@@ -130,6 +125,17 @@ for (const model in TrezorModels) {
       if (verificationError) {
         logger.error(`Trezor address verification diagnostic: ${verificationError}`);
       }
+
+      await windowManager.findNewWindowAndSwitchTo(trezorConnectTabName);
+      const addressVerificationStarted = await trezorPage.allowAddressExport();
+      const trezorScreensContent = await trezorController.fullConfirmAndGetContent();
+      if (addressVerificationStarted) {
+        // Trezor Connect v10 leaves the completed account-export popup open.
+        await windowManager.switchTo(extensionTabName);
+      } else {
+        await windowManager.waitForClosingAndSwitchTo(trezorConnectTabName, extensionTabName);
+      }
+
       const trezorContentCleaned = convertExportResponse(trezorScreensContent);
       const convertedStakeKeyAddress = getStakeBeck32KeyFromKeyHash(verifyModalInfo.stakingKeyHash);
       expect(trezorContentCleaned.addressFull, 'Receive address is different').to.equal(verifyModalInfo.addressFull);
