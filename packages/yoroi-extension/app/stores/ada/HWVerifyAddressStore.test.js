@@ -12,7 +12,7 @@ jest.mock('../../api/ada/lib/cardanoCrypto/cmlAddress', () => ({
   normalizeAddressToHex: jest.fn(() => 'ab'.repeat(29)),
 }));
 jest.mock('../../api/ada/lib/storage/database/prepackaged/networks', () => ({
-  getCardanoHaskellBaseConfig: jest.fn(() => [{ ByronNetworkId: '764824073', ChainNetworkId: '1' }]),
+  getCardanoHaskellBaseConfig: jest.fn(() => [{ ByronNetworkId: 764824073, ChainNetworkId: '1' }]),
   getNetworkById: jest.fn(),
 }));
 jest.mock('../../api/ada/transactions/shelley/trezorTx', () => ({
@@ -39,7 +39,7 @@ describe('HWVerifyAddressStore', () => {
     expect(cardanoGetAddress).toHaveBeenCalledWith(
       expect.objectContaining({
         addressParameters: {},
-        protocolMagic: '764824073',
+        protocolMagic: 764824073,
         networkId: 1,
         showOnTrezor: true,
       })
