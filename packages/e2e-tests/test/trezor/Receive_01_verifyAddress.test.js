@@ -121,7 +121,9 @@ for (const model in TrezorModels) {
           const entry = logs
             .slice()
             .reverse()
-            .find(log => typeof log.message === 'string' && log.message.includes('HWVerifyAddressStore::trezorVerifyAddress::error:'));
+            .find(
+              log => typeof log.message === 'string' && log.message.includes('HWVerifyAddressStore::trezorVerifyAddress::error:')
+            );
           done(entry?.message ?? null);
         });
       });
