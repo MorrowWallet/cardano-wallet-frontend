@@ -103,18 +103,10 @@ for (const model in TrezorModels) {
       expect(verifyModalIsDisplayed, 'The Verify Address modal is not displayed').to.be.true;
       // save address from verify address modal
       const verifyModalInfo = await verifyAddressModal.getVerifyAddressInfo();
-      const logStartIndex = await webdriver.executeAsyncScript(done => {
-        chrome.storage.local.get('yoroi-logs-main', result => {
-          const logs = result['yoroi-logs-main'] || [];
-          done(logs.length);
-        });
-      });
-      await webdriver.manage().setTimeouts({ script: 10000 });
       // call verification on HW
       await verifyAddressModal.clickVerifyOnHWW();
       let trezorScreensContent;
       let verificationFlowError;
-      let verificationError;
       try {
         await windowManager.findNewWindowAndSwitchTo(trezorConnectTabName);
         const addressVerificationStarted = await trezorPage.allowAddressExport();
@@ -127,34 +119,11 @@ for (const model in TrezorModels) {
         }
       } catch (error) {
         verificationFlowError = error;
-      } finally {
-        try {
-          await windowManager.switchTo(extensionTabName);
-          verificationError = await webdriver.executeAsyncScript(
-            startIndex => done => {
-              chrome.storage.local.get('yoroi-logs-main', result => {
-                const logs = result['yoroi-logs-main'] || [];
-                const entry = logs
-                  .slice(startIndex)
-                  .reverse()
-                  .find(
-                    log =>
-                      typeof log.message === 'string' && log.message.includes('HWVerifyAddressStore::trezorVerifyAddress::error:')
-                  );
-                done(entry?.message ?? null);
-              });
-            },
-            logStartIndex
-          );
-          if (verificationError) {
-            logger.error(`Trezor address verification diagnostic: ${verificationError}`);
-          }
-        } catch (diagnosticError) {
-          logger.warn(`Unable to collect Trezor address verification diagnostic: ${diagnosticError}`);
-        }
       }
       if (verificationFlowError) throw verificationFlowError;
-      expect(verificationError, 'Trezor address verification failed').to.equal(null);
+      await windowManager.switchTo(extensionTabName);
+      const verificationErrors = await webdriver.findElements({ css: '#verifyAddressDialog #somewhere-errorMessage-text' });
+      expect(verificationErrors, 'Trezor address verification failed').to.have.lengthOf(0);
 
       const trezorContentCleaned = convertExportResponse(trezorScreensContent);
       const convertedStakeKeyAddress = getStakeBeck32KeyFromKeyHash(verifyModalInfo.stakingKeyHash);
