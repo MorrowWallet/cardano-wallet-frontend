@@ -112,7 +112,7 @@
     "eslint-plugin-simple-import-sort": "^12.1.0",
     "file-loader": "6.2.0",
     "flow-bin": "0.142.0",
-    "flow-typed": "3.3.1",
+    "flow-typed": "3.9.0",
     "globals": "^16.1.0",
     "html-loader": "2.0.0",
     "html-webpack-harddisk-plugin": "2.0.0",
