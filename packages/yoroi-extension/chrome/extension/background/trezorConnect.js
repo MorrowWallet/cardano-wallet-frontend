@@ -40,6 +40,28 @@ const failedResponse = error => ({
   },
 });
 
+// TrezorConnect is a shared singleton. Keep init, the request, and dispose in one
+// critical section so a second message cannot dispose Connect while the first
+// request is still using it.
+let requestQueue = Promise.resolve();
+
+const runTrezorRequest = async (method: string, params: any): Promise<any> => {
+  const request = requestQueue.then(async () => {
+    await TrezorConnect.init({ manifest: getTrezorManifest() });
+    try {
+      return await callTrezorMethod(method, params);
+    } finally {
+      await TrezorConnect.dispose();
+    }
+  });
+
+  requestQueue = request.then(
+    () => undefined,
+    () => undefined
+  );
+  return request;
+};
+
 export async function handleTrezorConnectMessage(message: any, sender: any): Promise<Object> {
   const extensionRoot = chrome.runtime.getURL('');
   if (sender.id !== chrome.runtime.id || typeof sender.url !== 'string' || !sender.url.startsWith(extensionRoot)) {
@@ -58,12 +80,7 @@ export async function handleTrezorConnectMessage(message: any, sender: any): Pro
   }
 
   try {
-    await TrezorConnect.init({ manifest: getTrezorManifest() });
-    try {
-      return await callTrezorMethod(message.method, message.params);
-    } finally {
-      await TrezorConnect.dispose();
-    }
+    return await runTrezorRequest(message.method, message.params);
   } catch (error) {
     return failedResponse(error);
   }

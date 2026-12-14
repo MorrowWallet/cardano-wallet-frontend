@@ -55,6 +55,66 @@ describe('handleTrezorConnectMessage', () => {
     expect(getFeatures).toHaveBeenCalledTimes(1);
   });
 
+  it('propagates a connector minimum-output failure and disposes Connect', async () => {
+    const failure = {
+      success: false,
+      payload: { error: 'Output amount is below the minimum ADA requirement', code: 'Failure' },
+    };
+    jest.spyOn(TrezorConnect, 'init').mockResolvedValue(undefined);
+    jest.spyOn(TrezorConnect, 'cardanoSignTransaction').mockResolvedValue(failure);
+    const dispose = jest.spyOn(TrezorConnect, 'dispose').mockResolvedValue(undefined);
+
+    await expect(
+      handleTrezorConnectMessage(
+        {
+          type: TREZOR_CONNECT_REQUEST_TYPE,
+          method: 'cardanoSignTransaction',
+          params: { tx: 'fixture' },
+        },
+        sender
+      )
+    ).resolves.toBe(failure);
+
+    expect(dispose).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not dispose Connect until a concurrent request completes', async () => {
+    let finishFirst;
+    const firstRequest = new Promise(resolve => {
+      finishFirst = resolve;
+    });
+    const events = [];
+    jest.spyOn(TrezorConnect, 'init').mockImplementation(async () => events.push('init'));
+    jest.spyOn(TrezorConnect, 'cardanoGetAddress').mockImplementationOnce(async () => {
+      events.push('first-start');
+      await firstRequest;
+      events.push('first-end');
+      return { success: true, payload: { address: 'addr1first' } };
+    });
+    jest.spyOn(TrezorConnect, 'getFeatures').mockImplementation(async () => {
+      events.push('second');
+      return { success: true, payload: {} };
+    });
+    jest.spyOn(TrezorConnect, 'dispose').mockImplementation(async () => events.push('dispose'));
+
+    const first = handleTrezorConnectMessage(
+      { type: TREZOR_CONNECT_REQUEST_TYPE, method: 'cardanoGetAddress', params: {} },
+      sender
+    );
+    const second = handleTrezorConnectMessage(
+      { type: TREZOR_CONNECT_REQUEST_TYPE, method: 'getFeatures', params: {} },
+      sender
+    );
+
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(events).toEqual(['init', 'first-start']);
+    finishFirst();
+    await Promise.all([first, second]);
+
+    expect(events).toEqual(['init', 'first-start', 'first-end', 'dispose', 'init', 'second', 'dispose']);
+  });
+
   it('rejects requests from outside the extension', async () => {
     const init = jest.spyOn(TrezorConnect, 'init');
 
