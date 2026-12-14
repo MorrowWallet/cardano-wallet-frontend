@@ -5,6 +5,7 @@ import { TrezorEmulatorController } from '../../helpers/trezorEmulatorController
 import {
   convertExportResponse,
   getStakeBeck32KeyFromKeyHash,
+  logTrezorWalletCreationError,
   runAndPrepareTrezor,
   TrezorModels,
 } from '../../helpers/trezorHelper.js';
@@ -104,13 +105,25 @@ for (const model in TrezorModels) {
       const verifyModalInfo = await verifyAddressModal.getVerifyAddressInfo();
       // call verification on HW
       await verifyAddressModal.clickVerifyOnHWW();
-      await windowManager.findNewWindowAndSwitchTo(trezorConnectTabName);
-      // trezor page is displayed
-      const exportPageIsDisplayed = await trezorPage.exportAddressPageIsDisplayed();
-      expect(exportPageIsDisplayed, 'The Trezor Export Address page is not displayed').to.be.true;
-      await trezorPage.confirmExportAddress();
-      const trezorScreensContent = await trezorController.fullConfirmAndGetContent();
-      await windowManager.waitForClosingAndSwitchTo(trezorConnectTabName, extensionTabName);
+      let trezorScreensContent;
+      let verificationFlowError;
+      try {
+        await windowManager.findNewWindowAndSwitchTo(trezorConnectTabName);
+        const addressVerificationStarted = await trezorPage.allowAddressExport();
+        trezorScreensContent = await trezorController.fullConfirmAndGetContent();
+        if (addressVerificationStarted) {
+          await trezorPage.waitForAddressVerification();
+          await windowManager.switchTo(extensionTabName);
+        } else {
+          await windowManager.waitForClosingAndSwitchTo(trezorConnectTabName, extensionTabName);
+        }
+      } catch (error) {
+        verificationFlowError = error;
+      }
+      if (verificationFlowError) throw verificationFlowError;
+      await windowManager.switchTo(extensionTabName);
+      const verificationErrors = await webdriver.findElements({ css: '#verifyAddressDialog #somewhere-errorMessage-text' });
+      expect(verificationErrors, 'Trezor address verification failed').to.have.lengthOf(0);
 
       const trezorContentCleaned = convertExportResponse(trezorScreensContent);
       const convertedStakeKeyAddress = getStakeBeck32KeyFromKeyHash(verifyModalInfo.stakingKeyHash);
@@ -120,6 +133,9 @@ for (const model in TrezorModels) {
     });
 
     afterEach(async function () {
+      if (this.currentTest.isFailed() && this.currentTest.title === 'Wait the wallet is loaded') {
+        await logTrezorWalletCreationError(webdriver, logger);
+      }
       await customAfterEach(this, webdriver, logger);
     });
 
