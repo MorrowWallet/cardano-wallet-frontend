@@ -79,7 +79,7 @@ describe('handleTrezorConnectMessage', () => {
   });
 
   it('does not dispose Connect until a concurrent request completes', async () => {
-    let finishFirst;
+    let finishFirst = () => {};
     const firstRequest = new Promise(resolve => {
       finishFirst = resolve;
     });
