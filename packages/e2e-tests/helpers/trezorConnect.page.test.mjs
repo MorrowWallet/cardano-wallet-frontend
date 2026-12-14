@@ -69,8 +69,8 @@ test('uses real clicks through the v10 device prompt to account confirmation', a
       state.prompt === 'find'
         ? page.findTrezorButtonLocator
         : state.prompt === 'confirm'
-        ? page.exportAccountsConfirmButtonLocator
-        : page.connectPermissionsConfirmButtonLocator;
+          ? page.exportAccountsConfirmButtonLocator
+          : page.connectPermissionsConfirmButtonLocator;
     assert.equal(locator, expected);
   };
   page.click = async locator => {
