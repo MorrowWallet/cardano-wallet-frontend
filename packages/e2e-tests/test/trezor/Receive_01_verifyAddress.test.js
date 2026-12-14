@@ -103,38 +103,48 @@ for (const model in TrezorModels) {
       expect(verifyModalIsDisplayed, 'The Verify Address modal is not displayed').to.be.true;
       // save address from verify address modal
       const verifyModalInfo = await verifyAddressModal.getVerifyAddressInfo();
-      // call verification on HW
-      await verifyAddressModal.clickVerifyOnHWW();
-
-      // Capture the app-side response before reading or confirming emulator
-      // screens. The user-env WebSocket controller shares the emulator bridge
-      // transport, so polling it can interfere with an in-flight Connect call.
-      await webdriver.sleep(4000);
-      const verificationError = await webdriver.executeAsyncScript(done => {
+      const logStartIndex = await webdriver.executeAsyncScript(done => {
         chrome.storage.local.get('yoroi-logs-main', result => {
           const logs = result['yoroi-logs-main'] || [];
-          const entry = logs
-            .slice()
-            .reverse()
-            .find(
-              log => typeof log.message === 'string' && log.message.includes('HWVerifyAddressStore::trezorVerifyAddress::error:')
-            );
-          done(entry?.message ?? null);
+          done(logs.length);
         });
       });
-      if (verificationError) {
-        logger.error(`Trezor address verification diagnostic: ${verificationError}`);
+      // call verification on HW
+      await verifyAddressModal.clickVerifyOnHWW();
+      let trezorScreensContent;
+      let verificationFlowError;
+      let verificationError;
+      try {
+        await windowManager.findNewWindowAndSwitchTo(trezorConnectTabName);
+        const addressVerificationStarted = await trezorPage.allowAddressExport();
+        trezorScreensContent = await trezorController.fullConfirmAndGetContent();
+        if (addressVerificationStarted) {
+          // Trezor Connect v10 leaves the completed account-export popup open.
+          await windowManager.switchTo(extensionTabName);
+        } else {
+          await windowManager.waitForClosingAndSwitchTo(trezorConnectTabName, extensionTabName);
+        }
+      } catch (error) {
+        verificationFlowError = error;
+      } finally {
+        verificationError = await webdriver.executeAsyncScript(startIndex => done => {
+          chrome.storage.local.get('yoroi-logs-main', result => {
+            const logs = result['yoroi-logs-main'] || [];
+            const entry = logs
+              .slice(startIndex)
+              .reverse()
+              .find(
+                log => typeof log.message === 'string' && log.message.includes('HWVerifyAddressStore::trezorVerifyAddress::error:')
+              );
+            done(entry?.message ?? null);
+          });
+        }, logStartIndex);
+        if (verificationError) {
+          logger.error(`Trezor address verification diagnostic: ${verificationError}`);
+        }
       }
-
-      await windowManager.findNewWindowAndSwitchTo(trezorConnectTabName);
-      const addressVerificationStarted = await trezorPage.allowAddressExport();
-      const trezorScreensContent = await trezorController.fullConfirmAndGetContent();
-      if (addressVerificationStarted) {
-        // Trezor Connect v10 leaves the completed account-export popup open.
-        await windowManager.switchTo(extensionTabName);
-      } else {
-        await windowManager.waitForClosingAndSwitchTo(trezorConnectTabName, extensionTabName);
-      }
+      if (verificationFlowError) throw verificationFlowError;
+      expect(verificationError, 'Trezor address verification failed').to.equal(null);
 
       const trezorContentCleaned = convertExportResponse(trezorScreensContent);
       const convertedStakeKeyAddress = getStakeBeck32KeyFromKeyHash(verifyModalInfo.stakingKeyHash);
