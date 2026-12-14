@@ -109,6 +109,7 @@ for (const model in TrezorModels) {
           done(logs.length);
         });
       });
+      await webdriver.manage().setTimeouts({ script: 10000 });
       // call verification on HW
       await verifyAddressModal.clickVerifyOnHWW();
       let trezorScreensContent;
