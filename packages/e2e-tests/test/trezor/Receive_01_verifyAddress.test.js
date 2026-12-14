@@ -115,6 +115,19 @@ for (const model in TrezorModels) {
         await windowManager.waitForClosingAndSwitchTo(trezorConnectTabName, extensionTabName);
       }
 
+      const verificationError = await webdriver.executeAsyncScript(done => {
+        chrome.storage.local.get('yoroi-logs-main', result => {
+          const logs = result['yoroi-logs-main'] || [];
+          const entry = logs
+            .slice()
+            .reverse()
+            .find(log => typeof log.message === 'string' && log.message.includes('HWVerifyAddressStore::trezorVerifyAddress::error:'));
+          done(entry?.message ?? null);
+        });
+      });
+      if (verificationError) {
+        logger.error(`Trezor address verification diagnostic: ${verificationError}`);
+      }
       const trezorContentCleaned = convertExportResponse(trezorScreensContent);
       const convertedStakeKeyAddress = getStakeBeck32KeyFromKeyHash(verifyModalInfo.stakingKeyHash);
       expect(trezorContentCleaned.addressFull, 'Receive address is different').to.equal(verifyModalInfo.addressFull);
