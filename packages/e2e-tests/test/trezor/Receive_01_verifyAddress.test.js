@@ -112,7 +112,7 @@ for (const model in TrezorModels) {
         const addressVerificationStarted = await trezorPage.allowAddressExport();
         trezorScreensContent = await trezorController.fullConfirmAndGetContent();
         if (addressVerificationStarted) {
-          // Trezor Connect v10 leaves the completed account-export popup open.
+          await trezorPage.waitForAddressVerification();
           await windowManager.switchTo(extensionTabName);
         } else {
           await windowManager.waitForClosingAndSwitchTo(trezorConnectTabName, extensionTabName);

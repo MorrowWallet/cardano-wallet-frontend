@@ -68,9 +68,9 @@ test('uses real clicks through the v10 device prompt to account confirmation', a
     const expected =
       state.prompt === 'find'
         ? page.findTrezorButtonLocator
-        : state.prompt === 'confirm'
-          ? page.exportAccountsConfirmButtonLocator
-          : page.connectPermissionsConfirmButtonLocator;
+          : state.prompt === 'confirm'
+            ? page.exportAccountsConfirmButtonLocator
+            : page.connectPermissionsConfirmButtonLocator;
     assert.equal(locator, expected);
   };
   page.click = async locator => {
@@ -102,14 +102,12 @@ test('confirms the address permission and complete account-export prompt flow', 
     if (locator === page.connectPermissionsConfirmButtonLocator && state.prompt === 'permissions') return [{}];
     if (locator === page.exportAccountsConfirmButtonLocator && state.prompt === 'accounts') return [{}];
     if (locator === page.exportedAccountVerifyButtonLocator && state.prompt === 'exported') return [{}];
-    if (locator === page.exportAddressVerificationSpinnerLocator && state.prompt === 'verifying') return [{}];
     return [];
   };
   page.waitForElement = async locator => {
     const expectedLocator = {
       accounts: page.exportAccountsConfirmButtonLocator,
       exported: page.exportedAccountVerifyButtonLocator,
-      verifying: page.exportAddressVerificationSpinnerLocator,
     }[state.prompt];
     assert.equal(locator, expectedLocator);
   };
@@ -117,7 +115,6 @@ test('confirms the address permission and complete account-export prompt flow', 
     clicks.push(locator);
     if (locator === page.connectPermissionsConfirmButtonLocator) state.prompt = 'accounts';
     if (locator === page.exportAccountsConfirmButtonLocator) state.prompt = 'exported';
-    if (locator === page.exportedAccountVerifyButtonLocator) state.prompt = 'verifying';
   };
   page.allowPubKeysExport = async () => {
     throw new Error('The address permission flow must be handled directly');
@@ -126,11 +123,7 @@ test('confirms the address permission and complete account-export prompt flow', 
   const addressVerificationStarted = await page.allowAddressExport();
 
   assert.equal(addressVerificationStarted, true);
-  assert.deepEqual(clicks, [
-    page.connectPermissionsConfirmButtonLocator,
-    page.exportAccountsConfirmButtonLocator,
-    page.exportedAccountVerifyButtonLocator,
-  ]);
+  assert.deepEqual(clicks, [page.connectPermissionsConfirmButtonLocator, page.exportAccountsConfirmButtonLocator]);
 });
 
 test('confirms the legacy address-export prompt after exporting account keys', async () => {
@@ -154,4 +147,20 @@ test('confirms the legacy address-export prompt after exporting account keys', a
 
   assert.equal(addressVerificationStarted, false);
   assert.equal(confirmed, true);
+});
+
+test('waits for automatic on-device address verification instead of starting another request', async () => {
+  const page = new TrezorConnect({}, { info() {} });
+  page.customWaiter = async condition => condition();
+  page.findElements = async locator => (locator === page.exportedAccountVerifiedBadgeLocator ? [{}] : []);
+
+  await page.waitForAddressVerification();
+});
+
+test('fails when Trezor Connect reports that address verification failed', async () => {
+  const page = new TrezorConnect({}, { info() {} });
+  page.customWaiter = async condition => condition();
+  page.findElements = async locator => (locator === page.exportedAccountVerificationErrorLocator ? [{}] : []);
+
+  await assert.rejects(page.waitForAddressVerification(), /Trezor Connect reported address verification failed/);
 });

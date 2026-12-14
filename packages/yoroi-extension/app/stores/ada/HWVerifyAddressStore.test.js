@@ -39,12 +39,12 @@ describe('HWVerifyAddressStore', () => {
     expect(cardanoGetAddress).toHaveBeenCalledWith(
       expect.objectContaining({
         addressParameters: {},
+        address: 'addr1fixture',
         protocolMagic: 764824073,
         networkId: 1,
         showOnTrezor: true,
       })
     );
-    expect(cardanoGetAddress.mock.calls[0][0]).not.toHaveProperty('address');
     expect(store.error).toEqual({
       message: expect.stringContaining('Cancelled'),
     });

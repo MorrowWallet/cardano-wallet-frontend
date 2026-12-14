@@ -47,8 +47,12 @@ class TrezorConnect extends BasePage {
     locator: 'button[data-testid^="@connect-address-confirmation/verify-button/"]',
     method: 'css',
   };
-  exportAddressVerificationSpinnerLocator = {
-    locator: '[data-testid^="@connect-address-confirmation/verify-button/"][data-testid$="/spinner"]',
+  exportedAccountVerifiedBadgeLocator = {
+    locator: '[data-testid^="@connect-address-confirmation/verified-badge/"]',
+    method: 'css',
+  };
+  exportedAccountVerificationErrorLocator = {
+    locator: '[data-testid^="@connect-address-confirmation/error-badge/"]',
     method: 'css',
   };
   exportAddressTitleTextLocator = {
@@ -160,10 +164,23 @@ class TrezorConnect extends BasePage {
     await this.waitForElement(this.exportAccountsConfirmButtonLocator);
     await this.click(this.exportAccountsConfirmButtonLocator);
     await this.waitForElement(this.exportedAccountVerifyButtonLocator);
-    await this.click(this.exportedAccountVerifyButtonLocator);
-    await this.waitForElement(this.exportAddressVerificationSpinnerLocator);
 
     return true;
+  }
+  async waitForAddressVerification() {
+    const finished = await this.customWaiter(
+      async () => {
+        const verified = await this.findElements(this.exportedAccountVerifiedBadgeLocator);
+        const failed = await this.findElements(this.exportedAccountVerificationErrorLocator);
+        return verified.length > 0 || failed.length > 0;
+      },
+      defaultWaitTimeout,
+      halfSecond
+    );
+    if (!finished) throw new Error('Trezor address verification did not finish');
+
+    const failed = await this.findElements(this.exportedAccountVerificationErrorLocator);
+    if (failed.length > 0) throw new Error('Trezor Connect reported address verification failed');
   }
   async exportAddressPageIsDisplayed() {
     this.logger.info(`TrezorConnect::exportAddressPageIsDisplayed is called`);
