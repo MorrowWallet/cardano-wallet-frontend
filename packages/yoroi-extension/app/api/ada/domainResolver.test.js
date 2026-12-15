@@ -41,11 +41,14 @@ test('resolves Ada Handles and Unstoppable ADA records through their configured 
 
 test('resolves a CNS domain from its NFT address response', async () => {
   const request = jest.fn(async () => right(['addr_cns']));
+  const getMetadatas = jest.fn(async (_baseUrl, [id]) => ({
+    [id]: { mintNftRecordSelected: { expiry: Date.now() + 60_000 } },
+  }));
   const api = resolverApiMaker(
     { apiConfig: {} },
     {
       request,
-      getMetadatas: async (_baseUrl, [id]) => ({ [id]: { mintNftRecordSelected: { expiry: Date.now() + 60_000 } } }),
+      getMetadatas,
     }
   );
 
@@ -53,6 +56,7 @@ test('resolves a CNS domain from its NFT address response', async () => {
 
   expect(results.find(result => result.nameServer === Resolver.NameServer.Cns)?.address).toBe('addr_cns');
   expect(request).toHaveBeenCalledWith({ url: expect.stringContaining('/api/asset/accounts?policy=') }, undefined);
+  expect(getMetadatas).toHaveBeenCalledWith('https://api.morrowwallet.com/api', expect.any(Array), undefined);
 });
 
 test('resolves CNS virtual subdomains from Plutus address credentials using CML', async () => {

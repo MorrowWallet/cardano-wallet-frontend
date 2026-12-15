@@ -1,11 +1,11 @@
-# Reviewing Yoroi
+# Reviewing Morrow Wallet
 
-Hello, and thank you for reviewing Yoroi for your platform!
+Hello, and thank you for reviewing Morrow Wallet for your platform!
 
 ### Finding version commit you're testing
 
 You should be able to find the exact release you're reviewing in the
-[yoroi-classic release list](https://github.com/yoroi-classic/yoroi-frontend/releases).
+[Morrow Wallet release list](https://github.com/MorrowWallet/cardano-wallet-frontend/releases).
 
 If you want to know the exact version & commit used for the build you've received, you can find it inside the settings page.
 

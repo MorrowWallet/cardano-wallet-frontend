@@ -1,4 +1,4 @@
-# Yoroi - Cardano ADA wallet
+# Morrow Wallet - Cardano wallet
 
 ## First-time setup
 
@@ -18,7 +18,7 @@
 
 ## For reviewers
 
-[REVIEW.md](docs/REVIEW.md) for any reviewer that wants to review Yoroi before adding it to their distribution platform
+[REVIEW.md](docs/REVIEW.md) for reviewers evaluating Morrow Wallet for distribution.
 
 ## LICENSE
 

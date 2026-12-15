@@ -1,7 +1,7 @@
 {
   "name": "yoroi",
   "version": "5.23.200",
-  "description": "Cardano ADA wallet",
+  "description": "Morrow Wallet browser extension for Cardano",
   "packageManager": "npm@10.9.7",
   "scripts": {
     "check:emurgo-dependencies": "node scripts/check-emurgo-dependency-inventory.js",
@@ -45,7 +45,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/yoroi-classic/yoroi-frontend"
+    "url": "https://github.com/MorrowWallet/cardano-wallet-frontend"
   },
   "keywords": [
     "yoroi",
@@ -55,7 +55,7 @@
     "ADA",
     "chrome"
   ],
-  "author": "Yoroi Classic Contributors",
+  "author": "MorrowWallet contributors",
   "license": "MIT",
   "devDependencies": {
     "@amplitude/ampli": "^1.32.0",

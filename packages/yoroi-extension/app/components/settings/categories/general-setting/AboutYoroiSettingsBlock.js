@@ -37,7 +37,7 @@ const messages = defineMessages({
   },
   aboutYoroiGithub: {
     id: 'settings.general.aboutYoroi.github',
-    defaultMessage: '!!!Yoroi GitHub',
+    defaultMessage: '!!!Morrow Wallet GitHub',
   },
   versionLabel: {
     id: 'settings.general.aboutYoroi.versionLabel',
@@ -90,14 +90,14 @@ const socialMediaLinks = [
     componentId: `${basePageComponentPath}-yoroiWebsiteLink-linkButton`,
   },
   {
-    url: 'https://github.com/yoroi-classic/yoroi-frontend',
+    url: 'https://github.com/MorrowWallet/cardano-wallet-frontend',
     svg: githubSvg,
     message: messages.aboutYoroiGithub,
     componentId: `${basePageComponentPath}-githubLink-linkButton`,
   },
 ];
 
-const baseGithubUrl = 'https://github.com/yoroi-classic/yoroi-frontend/';
+const baseGithubUrl = 'https://github.com/MorrowWallet/cardano-wallet-frontend/';
 
 type Props = {|
   wallet: null | { isTestnet: boolean, networkId: number, ... },

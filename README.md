@@ -1,4 +1,6 @@
-# Yoroi - Cardano ADA wallet
+# Morrow Wallet - Cardano wallet
+
+Visit [morrowwallet.com](https://morrowwallet.com) for the Morrow Wallet website.
 
 ### Download
 
@@ -6,7 +8,7 @@
 |----|----|
 | [<img src="https://img.icons8.com/fluency/96/chrome.png" width="60">](https://chrome.google.com/webstore/detail/yoroi/ffnbelfdoeiohenkjibnmadjiehjhajb) | [<img src="https://img.icons8.com/color/64/ms-edge-new.png" width="60">](https://microsoftedge.microsoft.com/addons/detail/yoroi/akoiaibnepcedcplijmiamnaigbepmcb) |
 
-Looking for Yoroi Mobile? See [here](https://github.com/Emurgo/yoroi-mobile)
+Looking for Morrow Wallet Mobile? See [cardano-wallet-mobile](https://github.com/MorrowWallet/cardano-wallet-mobile).
 
 ## Contributing
 
