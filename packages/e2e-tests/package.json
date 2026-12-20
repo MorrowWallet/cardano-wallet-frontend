@@ -88,7 +88,7 @@
     "concat-map": "^0.0.1",
     "core-util-is": "^1.0.3",
     "fs.realpath": "^1.0.0",
-    "glob": "^7.2.3",
+    "glob": "^14.0.6",
     "immediate": "^3.0.6",
     "inflight": "^1.0.6",
     "inherits": "^2.0.4",
