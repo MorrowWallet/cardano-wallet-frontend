@@ -230,7 +230,7 @@
     "tinycolor2": "1.4.2",
     "trezor-connect-flow": "github:yoroi-classic/trezor-connect-flow#d926a0a6b88305d37c283db74d6a6a892fd40473",
     "typescript": "^5.4.5",
-    "ua-parser-js": "1.0.37",
+    "ua-parser-js": "1.0.42",
     "url": "0.11.3",
     "util": "0.12.5"
   },
